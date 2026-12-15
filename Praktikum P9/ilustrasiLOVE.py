@@ -3,9 +3,8 @@ import random
 import colorsys
 import pygame
 
-# ---------- Pengaturan ----------
 LEBAR = TINGGI = 700
-JUMLAH = 900          # kurangi (misal 600) kalau terasa berat
+JUMLAH = 600         
 SKALA = 10.5
 LATAR = (14, 5, 30)
 
@@ -15,7 +14,7 @@ pygame.display.set_caption("Galaksi Love - Python")
 jam = pygame.time.Clock()
 font = pygame.font.SysFont("arial", 22, bold=True)
 
-# lapisan transparan untuk efek jejak (trail)
+
 pudar = pygame.Surface((LEBAR, TINGGI))
 pudar.set_alpha(60)
 pudar.fill(LATAR)
@@ -29,7 +28,6 @@ def titik_love(t):
     return x, y
 
 
-# ---------- Membuat partikel ----------
 partikel = []
 for _ in range(JUMLAH):
     t = random.uniform(0, 2 * math.pi)
@@ -88,7 +86,6 @@ while jalan:
     denyut = 1 + abs(math.sin(frame * 0.045)) ** 14 * 0.14
 
     for p in partikel:
-        # putar di sumbu Y, lalu proyeksi perspektif
         x3 = p["hx"] * ca + p["hz"] * sa
         z3 = -p["hx"] * sa + p["hz"] * ca
         k = 520 / (520 + z3 * SKALA)
@@ -113,7 +110,6 @@ while jalan:
         p["x"] += p["vx"]
         p["y"] += p["vy"]
 
-        # makin dekat ke penonton, makin terang
         terang = max(0.55, min(1.0, 0.55 + (k - 0.85) * 2))
         w = tuple(int(c * terang) for c in p["warna"])
         pygame.draw.circle(layar, w, (int(p["x"]), int(p["y"])), max(1, int(p["ukuran"] * k)))
