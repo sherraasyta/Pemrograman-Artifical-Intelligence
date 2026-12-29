@@ -1,85 +1,86 @@
-MENU = {
-    "1": ("Nasi Goreng", 15000),
-    "2": ("Mie Ayam", 13000),
-    "3": ("Soto Ayam", 14000),
-    "4": ("Es Teh", 4000),
-    "5": ("Es Jeruk", 6000),
+from datetime import datetime
+
+menu = {
+    "1": ["Nasi Goreng", 15000],
+    "2": ["Mie Ayam", 12000],
+    "3": ["Es Teh Manis", 5000],
+    "4": ["Kopi Hitam", 7000],
 }
 
+keranjang = []
 
-def tampilkan_menu():
-    print("\n=== DAFTAR MENU ===")
-    for kode, (nama, harga) in MENU.items():
-        print(f"{kode}. {nama:<15} Rp {harga:,}")
-    print("===================")
+print("=== PROGRAM KASIR WARUNG MAKAN ===")
+nama_kasir = input("Masukkan Nama Kasir   : ").strip() or "-"
+nama_pembeli = input("Masukkan Nama Pembeli : ").strip() or "Umum"
 
-
-def hitung_diskon(subtotal):
-    if subtotal >= 500_000:
-        return 0.10
-    if subtotal >= 200_000:
-        return 0.05
-    return 0.0
+print("\nDaftar Menu:")
+for kode, info in menu.items():
+    print(f"{kode}. {info[0]:<15} - Rp {info[1]:,}")
 
 
-def jalankan_kasir():
-    keranjang = []  # (nama, harga, jumlah, subtotal_item)
+while True:
+    pilih = input("\nMasukkan kode menu (atau ketik 'selesai' untuk bayar): ").strip().lower()
 
-    while True:
-        tampilkan_menu()
-        kode = input("Pilih kode barang (atau 's' untuk selesai): ").strip().lower()
-        if kode == "s":
-            break
-        if kode not in MENU:
-            print("Kode tidak valid, coba lagi.")
-            continue
+    if pilih == "s":
+        break
 
+    if pilih in menu:
         try:
-            jumlah = int(input("Jumlah beli: "))
+            jumlah = int(input(f"Masukkan jumlah {menu[pilih][0]}: "))
             if jumlah <= 0:
-                print("Jumlah harus lebih dari 0.")
+                print("Jumlah minimal 1.")
                 continue
         except ValueError:
-            print("Masukkan angka yang valid.")
+            print("Input jumlah harus berupa angka!")
             continue
 
-        nama, harga = MENU[kode]
-        subtotal_item = harga * jumlah
-        keranjang.append((nama, harga, jumlah, subtotal_item))
-        print(f"Ditambahkan: {nama} x{jumlah} = Rp {subtotal_item:,}")
+        nama_barang = menu[pilih][0]
+        harga_satuan = menu[pilih][1]
+        subtotal = harga_satuan * jumlah
 
-    if not keranjang:
-        print("Tidak ada transaksi.")
-        return
+        keranjang.append({
+            "nama": nama_barang,
+            "harga": harga_satuan,
+            "jumlah": jumlah,
+            "subtotal": subtotal
+        })
+        print(f"-> {jumlah}x {nama_barang} ditambahkan.")
+    else:
+        print("Kode menu tidak ditemukan, silakan coba lagi.")
 
-    subtotal = sum(item[3] for item in keranjang)
-    persen_diskon = hitung_diskon(subtotal)
-    potongan = int(subtotal * persen_diskon)
-    total_akhir = subtotal - potongan
+if len(keranjang) > 0:
+    waktu_transaksi = datetime.now().strftime("%d-%m-%Y %H:%M:%S")
 
-    print("\n========== STRUK PEMBELIAN ==========")
-    for nama, harga, jumlah, subtotal_item in keranjang:
-        print(f"{nama:<14} {jumlah} x {harga:>6,} = Rp {subtotal_item:>8,}")
-    print("-------------------------------------")
-    print(f"Subtotal       : Rp {subtotal:>10,}")
-    print(f"Diskon ({int(persen_diskon * 100)}%)   : Rp {potongan:>10,}")
-    print(f"Total Bayar    : Rp {total_akhir:>10,}")
+    print("\n" + "=" * 42)
+    print("              STRUK BELANJA")
+    print("=" * 42)
+    print(f"Tanggal : {waktu_transaksi}")
+    print(f"Kasir   : {nama_kasir}")
+    print(f"Pembeli : {nama_pembeli}")
+    print("-" * 42)
+
+    total_bayar = 0
+    for item in keranjang:
+        print(f"{item['nama']} ({item['jumlah']} x Rp {item['harga']:,}) = Rp {item['subtotal']:,}")
+        total_bayar += item["subtotal"]
+
+    print("-" * 42)
+    print(f"Total Belanja : Rp {total_bayar:,}")
 
     while True:
         try:
-            bayar = int(input("Uang bayar (Rp): "))
-            if bayar < total_akhir:
-                print(f"Uang kurang Rp {total_akhir - bayar:,}.")
-                continue
-            break
+            uang_bayar = int(input("Masukkan uang pembayaran: Rp "))
+            if uang_bayar < total_bayar:
+                print(f"Uang kurang Rp {total_bayar - uang_bayar:,}. Silakan masukkan lagi.")
+            else:
+                break
         except ValueError:
-            print("Masukkan nominal angka yang valid.")
+            print("Masukkan nominal angka yang valid!")
 
-    kembalian = bayar - total_akhir
-    print(f"Kembalian      : Rp {kembalian:>10,}")
-    print("Terima kasih sudah berbelanja!")
-    print("=====================================")
-
-
-if __name__ == "__main__":
-    jalankan_kasir()
+    kembalian = uang_bayar - total_bayar
+    print(f"Uang Bayar    : Rp {uang_bayar:,}")
+    print(f"Kembalian     : Rp {kembalian:,}")
+    print("=" * 42)
+    print("Terima kasih telah berbelanja!")
+else:
+    print("\nTidak ada transaksi yang dilakukan.")
